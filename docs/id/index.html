@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pin Shot untuk Windows: screenshot, anotasi &amp; pin ke layar, gratis</title>
+<meta name="description" content="Alat screenshot gratis dan open-source untuk Windows (ala CleanShot X / Snipaste). Tangkap area, jendela, atau layar penuh, beri anotasi, beautify, lalu pin melayang di atas jendela lain. Satu exe Rust ~230 KB.">
+<meta property="og:title" content="Pin Shot untuk Windows: screenshot, anotasi &amp; pin ke layar, gratis">
+<meta property="og:description" content="Tangkap layar, beri anotasi, pixelate, beautify, dan pin melayang di atas jendela lain dalam satu exe portable ~230 KB.">
+<meta property="og:image" content="https://muhakbarcom.github.io/pin-shot/demo.png">
+<meta property="og:url" content="https://muhakbarcom.github.io/pin-shot/id/">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="en" href="https://muhakbarcom.github.io/pin-shot/">
+<link rel="alternate" hreflang="id" href="https://muhakbarcom.github.io/pin-shot/id/">
+<link rel="alternate" hreflang="x-default" href="https://muhakbarcom.github.io/pin-shot/">
+<link rel="canonical" href="https://muhakbarcom.github.io/pin-shot/id/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='20' rx='4' fill='%232563eb'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2393c5fd'/%3E%3Ccircle cx='23' cy='11' r='1.8' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root { --bg: #f6f8fc; --ink: #111827; --soft: #4b5563; --line: #dce3ef; --tint: #edf2fa; --accent: #2563eb; --on-accent: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e1117; --ink: #f1f5f9; --soft: #94a3b8; --line: #232a38; --tint: #151a23; --accent: #60a5fa; --on-accent: #0b1220; }
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+a { color: var(--accent); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1, h2 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 650; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 5.6vw, 4.1rem); max-width: 14ch; }
+h2 { font-size: clamp(1.7rem, 3.2vw, 2.45rem); }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { color: var(--soft); max-width: 60ch; }
+img { display: block; width: 100%; height: auto; }
+nav { display: flex; align-items: center; justify-content: space-between; height: 64px; white-space: nowrap; }
+nav b { font-weight: 650; }
+nav div { display: flex; gap: 1.5rem; }
+.hero { padding: 2.75rem 0 4.5rem; }
+.hero p { margin: 1.2rem 0 1.65rem; font-size: 1.15rem; max-width: 52ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.4rem; }
+.button { display: inline-block; padding: .82rem 1.55rem; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; white-space: nowrap; transition: transform .15s; }
+.button:hover { transform: translateY(-2px); }
+.button:active { transform: translateY(1px); }
+.meta-note { font-size: .92rem; color: var(--soft); }
+.stage { margin-top: 2.5rem; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(15, 23, 42, .2); }
+section { padding: 4.5rem 0; }
+.use { background: var(--tint); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 2.25rem; margin-top: 2.25rem; }
+.grid p { margin-top: .45rem; }
+.tables { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 2rem; }
+.shortcuts { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.shortcuts th, .shortcuts td { text-align: left; padding: .68rem .85rem .68rem 0; border-bottom: 1px solid var(--line); font-size: .96rem; }
+.shortcuts th { color: var(--soft); font-size: .88rem; font-weight: 600; }
+kbd { font: 600 .84em Consolas, monospace; padding: .18rem .42rem; border-radius: 6px; border: 1px solid var(--line); background: var(--tint); color: var(--ink); }
+.install h2, .questions h2 { margin-bottom: 1.75rem; }
+ol { padding-left: 1.5rem; display: grid; gap: 1.4rem; }
+li::marker { color: var(--accent); font-weight: 650; }
+li { padding-left: .4rem; }
+.questions { border-top: 1px solid var(--line); }
+details { max-width: 760px; padding: .85rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+details p { padding: .55rem 0 0 1.1rem; }
+footer { padding: 2.25rem 0; border-top: 1px solid var(--line); color: var(--soft); }
+code { font-family: Consolas, monospace; font-size: .95em; }
+@media (max-width: 767px) {
+  .grid, .tables { grid-template-columns: 1fr; }
+  .hero { padding: 1.75rem 0 3rem; }
+  section { padding: 3.25rem 0; }
+}
+@media (max-width: 479px) { nav a[href^="#"] { display: none; } }
+</style>
+</head>
+<body>
+<nav class="wrap" aria-label="Utama">
+  <b>Pin Shot</b>
+  <div>
+    <a href="../" lang="en" hreflang="en">English</a>
+    <a href="#install">Instalasi</a>
+    <a href="https://github.com/muhakbarcom/pin-shot">GitHub</a>
+  </div>
+</nav>
+<main>
+  <div class="hero wrap">
+    <h1>Pin Shot untuk Windows</h1>
+    <p>Alat screenshot gratis &amp; open-source terinspirasi dari CleanShot X &amp; Snipaste. Tangkap area, jendela, atau layar penuh, beri anotasi &amp; beautify, lalu tempel melayang di atas jendela lain — dalam satu file Rust ~230 KB.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/muhakbarcom/pin-shot/releases/latest/download/pin-shot.exe">Unduh untuk Windows</a>
+      <span class="meta-note">.exe portable · ~230 KB · Windows 64-bit · MIT</span>
+    </div>
+    <div class="stage">
+      <img src="../demo.png" alt="Memberi anotasi pada screenshot dengan Pin Shot: kotak, pixelate, highlight, panah, teks, dan latar beautify">
+    </div>
+  </div>
+
+  <section class="use">
+    <div class="wrap">
+      <h2>Tangkap, tandai, dan pin dalam hitungan detik</h2>
+      <div class="grid">
+        <div><h3>Tiga mode tangkap</h3><p>Area pilihan (<code>Alt + S</code>), jendela aktif (<code>Alt + Shift + W</code>), atau layar penuh (<code>Alt + Shift + F</code>). Sekali klik di mode area langsung memilih jendela di bawah kursor.</p></div>
+        <div><h3>Pin ke layar</h3><p>Tempel screenshot melayang di atas semua jendela. Geser untuk memindahkan, scroll untuk zoom, <code>Ctrl</code> + scroll untuk opacity, atau tarik sudut kanan bawah untuk resize.</p></div>
+        <div><h3>Anotasi cepat</h3><p>Panah, kotak, teks, highlight, dan pixelate dengan lima warna, ukuran garis/teks fleksibel, serta undo &amp; redo.</p></div>
+        <div><h3>Beautify sekali klik</h3><p>Tekan <code>G</code> untuk memilih empat latar gradient dengan sudut membulat dan bayangan halus — siap dibagikan ke dokumentasi atau media sosial.</p></div>
+        <div><h3>Pixelate detail pribadi</h3><p>Setiap blok pixelate diganti dengan warna rata-ratanya langsung di gambar yang disalin, disimpan, atau di-pin.</p></div>
+        <div><h3>Lokal &amp; super ringan</h3><p>Tanpa koneksi jaringan, tanpa akun, hanya ~230 KB. Salin sebagai DIB &amp; PNG, atau simpan PNG bertanggal ke folder pilihan.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Pintasan keyboard</h2>
+    <div class="tables">
+      <div>
+        <h3>Saat menangkap layar</h3>
+        <table class="shortcuts">
+          <thead><tr><th>Pintasan</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Alt</kbd>+<kbd>S</kbd></td><td>Tangkap area (klik untuk pilih jendela)</td></tr>
+            <tr><td><kbd>V</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>H</kbd> <kbd>B</kbd></td><td>Geser, Panah, Kotak, Teks, Highlight, Pixelate</td></tr>
+            <tr><td><kbd>1</kbd>–<kbd>5</kbd> / Scroll</td><td>Pilih warna / ubah ukuran</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Ganti latar beautify</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Pin screenshot ke layar</td></tr>
+            <tr><td><kbd>Enter</kbd> / <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Salin / Simpan PNG</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>Undo / Redo</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Di gambar yang di-pin</h3>
+        <table class="shortcuts">
+          <thead><tr><th>Pintasan</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr><td>Tarik</td><td>Pindahkan jendela pin</td></tr>
+            <tr><td>Scroll / <kbd>+</kbd> <kbd>-</kbd></td><td>Zoom (<kbd>0</kbd> kembali ke 100%)</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + Scroll</td><td>Ubah opacity</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Salin / Simpan PNG</td></tr>
+            <tr><td><kbd>Esc</kbd> / Klik ganda</td><td>Tutup gambar pin</td></tr>
+            <tr><td>Klik kanan</td><td>Menu konteks</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap install" id="install">
+    <h2>Instalasi</h2>
+    <ol>
+      <li><h3>Letakkan <code>pin-shot.exe</code> di folder tersendiri</h3><p>Tanpa installer — cukup simpan di folder pilihan kamu, misalnya <code>C:\Tools\PinShot\</code>.</p></li>
+      <li><h3>Jalankan <code>pin-shot.exe</code></h3><p>Karena file belum memiliki sertifikat code-signing, Windows SmartScreen mungkin muncul. Pilih <b>More info</b>, lalu <b>Run anyway</b>. Kamu bisa <a href="https://github.com/muhakbarcom/pin-shot">mengecek atau build sendiri dari source</a>.</p></li>
+      <li><h3>Tekan <code>Alt + S</code> untuk mulai menangkap</h3><p>Jika pintasan bentrok dengan aplikasi lain, Pin Shot otomatis memakai <code>Ctrl + Alt + S</code> / <code>W</code> / <code>F</code>. Opsi <b>Start with Windows</b> ada di menu tray (default nonaktif).</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap questions">
+    <h2>Tanya jawab</h2>
+    <details><summary>Apakah screenshot diunggah ke internet?</summary><p>Tidak. Pin Shot tidak memiliki kode jaringan apa pun dan tidak membutuhkan akun. Semuanya tetap di PC kamu.</p></details>
+    <details><summary>Bagaimana jika Alt + S bentrok dengan aplikasi lain?</summary><p>Pin Shot otomatis memakai <code>Ctrl + Alt + S</code> (area), <code>Ctrl + Alt + W</code> (jendela), dan <code>Ctrl + Alt + F</code> (layar penuh). Menu tray selalu menampilkan pintasan yang aktif.</p></details>
+    <details><summary>Bagaimana cara menghapus aplikasi ini?</summary><p>Klik kanan ikon tray, hilangkan centang <b>Start with Windows</b>, pilih <b>Exit</b>, lalu hapus foldernya.</p></details>
+  </section>
+</main>
+<footer><div class="wrap">Dibuat dengan Rust &amp; Direct2D. <a href="https://github.com/muhakbarcom/pin-shot">Kode sumber</a> · <a href="https://github.com/muhakbarcom/pin-shot/issues">Laporkan masalah</a></div></footer>
+</body>
+</html>

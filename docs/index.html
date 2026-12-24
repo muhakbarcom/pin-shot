@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pin Shot for Windows: screenshot, annotate &amp; pin-to-screen tool, free</title>
+<meta name="description" content="A free, open-source screenshot tool for Windows (CleanShot X / Snipaste style). Capture area, window or full screen, annotate, beautify, and pin on top of other windows. One ~230 KB Rust exe.">
+<meta property="og:title" content="Pin Shot for Windows: screenshot, annotate &amp; pin-to-screen, free">
+<meta property="og:description" content="Capture, annotate, pixelate, beautify, and pin screenshots on top of any window in one ~230 KB portable Rust exe.">
+<meta property="og:image" content="https://muhakbarcom.github.io/pin-shot/demo.png">
+<meta property="og:url" content="https://muhakbarcom.github.io/pin-shot/">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="en" href="https://muhakbarcom.github.io/pin-shot/">
+<link rel="alternate" hreflang="id" href="https://muhakbarcom.github.io/pin-shot/id/">
+<link rel="alternate" hreflang="x-default" href="https://muhakbarcom.github.io/pin-shot/">
+<link rel="canonical" href="https://muhakbarcom.github.io/pin-shot/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='20' rx='4' fill='%232563eb'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2393c5fd'/%3E%3Ccircle cx='23' cy='11' r='1.8' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root { --bg: #f6f8fc; --ink: #111827; --soft: #4b5563; --line: #dce3ef; --tint: #edf2fa; --accent: #2563eb; --on-accent: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e1117; --ink: #f1f5f9; --soft: #94a3b8; --line: #232a38; --tint: #151a23; --accent: #60a5fa; --on-accent: #0b1220; }
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+a { color: var(--accent); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1, h2 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 650; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 5.6vw, 4.1rem); max-width: 14ch; }
+h2 { font-size: clamp(1.7rem, 3.2vw, 2.45rem); }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { color: var(--soft); max-width: 60ch; }
+img { display: block; width: 100%; height: auto; }
+nav { display: flex; align-items: center; justify-content: space-between; height: 64px; white-space: nowrap; }
+nav b { font-weight: 650; }
+nav div { display: flex; gap: 1.5rem; }
+.hero { padding: 2.75rem 0 4.5rem; }
+.hero p { margin: 1.2rem 0 1.65rem; font-size: 1.15rem; max-width: 52ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.4rem; }
+.button { display: inline-block; padding: .82rem 1.55rem; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; white-space: nowrap; transition: transform .15s; }
+.button:hover { transform: translateY(-2px); }
+.button:active { transform: translateY(1px); }
+.meta-note { font-size: .92rem; color: var(--soft); }
+.stage { margin-top: 2.5rem; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(15, 23, 42, .2); }
+section { padding: 4.5rem 0; }
+.use { background: var(--tint); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 2.25rem; margin-top: 2.25rem; }
+.grid p { margin-top: .45rem; }
+.tables { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 2rem; }
+.shortcuts { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.shortcuts th, .shortcuts td { text-align: left; padding: .68rem .85rem .68rem 0; border-bottom: 1px solid var(--line); font-size: .96rem; }
+.shortcuts th { color: var(--soft); font-size: .88rem; font-weight: 600; }
+kbd { font: 600 .84em Consolas, monospace; padding: .18rem .42rem; border-radius: 6px; border: 1px solid var(--line); background: var(--tint); color: var(--ink); }
+.install h2, .questions h2 { margin-bottom: 1.75rem; }
+ol { padding-left: 1.5rem; display: grid; gap: 1.4rem; }
+li::marker { color: var(--accent); font-weight: 650; }
+li { padding-left: .4rem; }
+.questions { border-top: 1px solid var(--line); }
+details { max-width: 760px; padding: .85rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+details p { padding: .55rem 0 0 1.1rem; }
+footer { padding: 2.25rem 0; border-top: 1px solid var(--line); color: var(--soft); }
+code { font-family: Consolas, monospace; font-size: .95em; }
+@media (max-width: 767px) {
+  .grid, .tables { grid-template-columns: 1fr; }
+  .hero { padding: 1.75rem 0 3rem; }
+  section { padding: 3.25rem 0; }
+}
+@media (max-width: 479px) { nav a[href^="#"] { display: none; } }
+</style>
+</head>
+<body>
+<nav class="wrap" aria-label="Main">
+  <b>Pin Shot</b>
+  <div>
+    <a href="id/" lang="id" hreflang="id">Indonesia</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/muhakbarcom/pin-shot">GitHub</a>
+  </div>
+</nav>
+<main>
+  <div class="hero wrap">
+    <h1>Pin Shot for Windows</h1>
+    <p>A free, open-source screenshot tool inspired by CleanShot X &amp; Snipaste. Capture an area, window or full screen, annotate &amp; beautify it, then pin it floating above your other windows — in one ~230 KB Rust exe.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/muhakbarcom/pin-shot/releases/latest/download/pin-shot.exe">Download for Windows</a>
+      <span class="meta-note">Portable .exe · ~230 KB · 64-bit Windows · MIT</span>
+    </div>
+    <div class="stage">
+      <img src="demo.png" alt="Annotating a screenshot with Pin Shot: box, pixelate, highlight, arrow, text and a beautify background">
+    </div>
+  </div>
+
+  <section class="use">
+    <div class="wrap">
+      <h2>Capture, mark up, and pin in seconds</h2>
+      <div class="grid">
+        <div><h3>Three capture modes</h3><p>Drag an area (<code>Alt + S</code>), capture the active window (<code>Alt + Shift + W</code>), or full screen (<code>Alt + Shift + F</code>). A single click in area mode picks the window under your cursor.</p></div>
+        <div><h3>Pin to screen</h3><p>Keep any screenshot floating always-on-top. Drag to move, scroll to zoom, <code>Ctrl</code> + scroll for opacity, or resize from the bottom-right corner.</p></div>
+        <div><h3>Quick annotations</h3><p>Arrow, box, text, highlight, and pixelate with five colors, adjustable stroke/text size, and full undo &amp; redo.</p></div>
+        <div><h3>One-click beautify</h3><p>Press <code>G</code> to cycle through four gradient backgrounds with rounded corners and soft shadows — ready for docs or social posts.</p></div>
+        <div><h3>Pixelate private details</h3><p>Each pixelated block is replaced by its average color directly in the copied, saved, or pinned image.</p></div>
+        <div><h3>Local &amp; lightweight</h3><p>Zero networking, no account, ~230 KB portable exe. Copies as both DIB &amp; PNG, or saves timestamped PNGs to your chosen folder.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Keyboard shortcuts</h2>
+    <div class="tables">
+      <div>
+        <h3>While capturing</h3>
+        <table class="shortcuts">
+          <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Alt</kbd>+<kbd>S</kbd></td><td>Capture area (click to pick window)</td></tr>
+            <tr><td><kbd>V</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>H</kbd> <kbd>B</kbd></td><td>Move, Arrow, Box, Text, Highlight, Pixelate</td></tr>
+            <tr><td><kbd>1</kbd>–<kbd>5</kbd> / Scroll</td><td>Switch color / adjust size</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Cycle beautify background</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Pin screenshot to screen</td></tr>
+            <tr><td><kbd>Enter</kbd> / <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Copy / Save PNG</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>Undo / Redo</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>On a pinned screenshot</h3>
+        <table class="shortcuts">
+          <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>Drag</td><td>Move pinned window</td></tr>
+            <tr><td>Scroll / <kbd>+</kbd> <kbd>-</kbd></td><td>Zoom (<kbd>0</kbd> resets to 100%)</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + Scroll</td><td>Change opacity</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Copy / Save PNG</td></tr>
+            <tr><td><kbd>Esc</kbd> / Double-click</td><td>Close pinned screenshot</td></tr>
+            <tr><td>Right-click</td><td>Context menu</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap install" id="install">
+    <h2>Install</h2>
+    <ol>
+      <li><h3>Place <code>pin-shot.exe</code> in its own folder</h3><p>No installer required — put it in a dedicated folder such as <code>C:\Tools\PinShot\</code>.</p></li>
+      <li><h3>Run <code>pin-shot.exe</code></h3><p>Because the binary is not code-signed yet, Windows SmartScreen may show a warning. Choose <b>More info</b>, then <b>Run anyway</b>. You can always <a href="https://github.com/muhakbarcom/pin-shot">inspect or build from source</a>.</p></li>
+      <li><h3>Press <code>Alt + S</code> to capture</h3><p>If another app already uses the shortcut, Pin Shot automatically falls back to <code>Ctrl + Alt + S</code> / <code>W</code> / <code>F</code>. Optional <b>Start with Windows</b> is in the tray menu (off by default).</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap questions">
+    <h2>Good to know</h2>
+    <details><summary>Does it upload screenshots anywhere?</summary><p>No. Pin Shot has zero networking code and never requires an account. Everything stays on your PC.</p></details>
+    <details><summary>What if Alt + S conflicts with another app?</summary><p>Pin Shot automatically falls back to <code>Ctrl + Alt + S</code> (area), <code>Ctrl + Alt + W</code> (window), and <code>Ctrl + Alt + F</code> (full screen). The tray menu always displays the active shortcuts.</p></details>
+    <details><summary>How do I uninstall it?</summary><p>Right-click the tray icon, untick <b>Start with Windows</b>, choose <b>Exit</b>, and delete the folder.</p></details>
+  </section>
+</main>
+<footer><div class="wrap">Made with Rust &amp; Direct2D. <a href="https://github.com/muhakbarcom/pin-shot">Source code</a> · <a href="https://github.com/muhakbarcom/pin-shot/issues">Report an issue</a></div></footer>
+</body>
+</html>

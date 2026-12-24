@@ -4,7 +4,7 @@
 
 A free, open-source screenshot tool for Windows (CleanShot X / Snipaste style). Capture an area, window or full screen, annotate it, then pin it on top of your other windows, copy it or save it. One portable `.exe` of about **230 KB**, no installer, no Electron, built natively with Rust and Direct2D.
 
-**[Download for Windows](https://github.com/muhakbarcom/pin-shot/releases/latest/download/pin-shot.exe)**
+**[Download for Windows](https://github.com/muhakbarcom/pin-shot/releases/latest/download/pin-shot.exe)** · [Website](https://muhakbarcom.github.io/pin-shot/)
 
 ![Annotating a screenshot with Pin Shot: box, pixelate, highlight, arrow, text and a beautify background](docs/demo.png)
 

@@ -4,7 +4,7 @@
 
 Alat screenshot gratis dan open-source untuk Windows (ala CleanShot X / Snipaste). Tangkap area, jendela, atau layar penuh, beri anotasi, lalu tempel melayang di atas jendela lain, salin, atau simpan. Satu file `.exe` portable sekitar **230 KB**, tanpa installer, tanpa Electron, dibangun native dengan Rust dan Direct2D.
 
-**[Download untuk Windows](https://github.com/muhakbarcom/pin-shot/releases/latest/download/pin-shot.exe)**
+**[Download untuk Windows](https://github.com/muhakbarcom/pin-shot/releases/latest/download/pin-shot.exe)** · [Website](https://muhakbarcom.github.io/pin-shot/id/)
 
 ![Memberi anotasi pada screenshot dengan Pin Shot: kotak, pixelate, highlight, panah, teks, dan latar beautify](docs/demo.png)
 
