@@ -12,7 +12,7 @@ use windows::{
         Foundation::*,
         Graphics::{Gdi::*, Imaging::*},
         System::{Com::*, DataExchange::*, Memory::*, SystemInformation::GetLocalTime},
-        UI::Shell::*,
+        UI::Shell::{Common::COMDLG_FILTERSPEC, *},
     },
 };
 
@@ -107,7 +107,61 @@ pub fn copy(hwnd: HWND, img: &Image) -> Result<()> {
     }
 }
 
+/// Opens a native Windows Save As dialog pre-filled with a timestamped PNG name.
+/// Returns `Ok(None)` if the user cancels the dialog.
+pub fn save_as(owner: HWND, img: &Image) -> io::Result<Option<PathBuf>> {
+    let t = unsafe { GetLocalTime() };
+    let default_name = format!(
+        "pin-shot-{:04}-{:02}-{:02}-{:02}{:02}{:02}.png",
+        t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond
+    );
+    let Some(path) = pick_save_path(owner, &save_dir(), &default_name) else {
+        return Ok(None);
+    };
+    let png = encode_png(img).map_err(io::Error::other)?;
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+        let _ = set_save_dir(parent);
+    }
+    fs::write(&path, &png)?;
+    Ok(Some(path))
+}
+
+fn pick_save_path(owner: HWND, initial_dir: &Path, default_name: &str) -> Option<PathBuf> {
+    let _ = fs::create_dir_all(initial_dir);
+    unsafe {
+        let dialog: IFileSaveDialog = CoCreateInstance(&FileSaveDialog, None, CLSCTX_INPROC_SERVER).ok()?;
+        let opts = dialog.GetOptions().ok()?;
+        dialog
+            .SetOptions(opts | FOS_OVERWRITEPROMPT | FOS_PATHMUSTEXIST | FOS_FORCEFILESYSTEM)
+            .ok()?;
+        let filters = [COMDLG_FILTERSPEC {
+            pszName: w!("PNG Image"),
+            pszSpec: w!("*.png"),
+        }];
+        let _ = dialog.SetFileTypes(&filters);
+        let _ = dialog.SetFileTypeIndex(1);
+        let _ = dialog.SetDefaultExtension(w!("png"));
+
+        let name_wide: Vec<u16> = default_name.encode_utf16().chain(Some(0)).collect();
+        let _ = dialog.SetFileName(PCWSTR(name_wide.as_ptr()));
+
+        let dir_wide: Vec<u16> = initial_dir.to_string_lossy().encode_utf16().chain(Some(0)).collect();
+        if let Ok(folder) = SHCreateItemFromParsingName::<_, _, IShellItem>(PCWSTR(dir_wide.as_ptr()), None) {
+            let _ = dialog.SetFolder(&folder);
+        }
+
+        let owner_opt = if owner.0.is_null() { None } else { Some(owner) };
+        dialog.Show(owner_opt).ok()?;
+        let name = dialog.GetResult().ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
+        let path = name.to_string().ok().map(PathBuf::from);
+        CoTaskMemFree(Some(name.0 as *const _));
+        path
+    }
+}
+
 /// Saves the image under a timestamped name and returns the new path.
+#[allow(dead_code)]
 pub fn save(img: &Image) -> io::Result<PathBuf> {
     let png = encode_png(img).map_err(io::Error::other)?;
     let t = unsafe { GetLocalTime() };

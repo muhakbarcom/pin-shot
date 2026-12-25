@@ -206,8 +206,9 @@ impl Pin {
                     notify("Could not copy", &e.message());
                 }
             }
-            SAVE => match output::save(&self.img) {
-                Ok(path) => crate::notify_saved(path),
+            SAVE => match output::save_as(self.hwnd, &self.img) {
+                Ok(Some(path)) => crate::notify_saved(path),
+                Ok(None) => {}
                 Err(e) => notify("Could not save", &e.to_string()),
             },
             ACTUAL => self.zoom(1.0, self.center()),

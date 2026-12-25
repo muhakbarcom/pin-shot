@@ -452,10 +452,18 @@ impl Editor {
                 pin::open(img, at).err().map(|e| ("Could not pin", e.message()))
             }
             Finish::Copy => output::copy(self.hwnd, &img).err().map(|e| ("Could not copy", e.message())),
-            Finish::Save => match output::save(&img) {
-                Ok(path) => {
+            Finish::Save => match output::save_as(HWND::default(), &img) {
+                Ok(Some(path)) => {
                     crate::notify_saved(path);
                     None
+                }
+                Ok(None) => {
+                    // User cancelled Save As: restore overlay with annotations intact.
+                    unsafe {
+                        let _ = ShowWindow(self.hwnd, SW_SHOW);
+                        let _ = SetForegroundWindow(self.hwnd);
+                    }
+                    return;
                 }
                 Err(e) => Some(("Could not save", e.to_string())),
             },
